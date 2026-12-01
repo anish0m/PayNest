@@ -1,6 +1,7 @@
 package com.paynest.transfer.service;
 
 import com.paynest.transfer.dto.TransferFilter;
+import com.paynest.wallet.event.WalletChangedEvent;
 import com.paynest.transfer.exception.InsufficientFundsException;
 import com.paynest.transfer.exception.SelfTransferException;
 import com.paynest.transfer.exception.WalletAccessDeniedException;
@@ -24,6 +25,7 @@ import org.slf4j.LoggerFactory;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
@@ -39,6 +41,7 @@ public class TransferService {
     private final WalletRepository wallets;
     private final TransferRepository transfers;
     private final WalletService walletService;
+    private final ApplicationEventPublisher events;
 
     private static final int MAX_TRANSFER_ATTEMPTS = 3;
 
@@ -47,10 +50,12 @@ public class TransferService {
     public TransferService(
             WalletRepository wallets,
             TransferRepository transfers,
-            WalletService walletService) {
+            WalletService walletService,
+            ApplicationEventPublisher events) {
         this.wallets = wallets;
         this.transfers = transfers;
         this.walletService = walletService;
+        this.events = events;
         this.self = this;
     }
 
@@ -146,7 +151,12 @@ public class TransferService {
                 amount, senderWalletId, receiverWalletId);
         transfer.markCompleted();
 
-        return transfers.save(transfer);
+        Transfer savedTransfer = transfers.save(transfer);
+
+        events.publishEvent(new WalletChangedEvent(senderWalletId));
+        events.publishEvent(new WalletChangedEvent(receiverWalletId));
+
+        return savedTransfer;
     }
     
     @Transactional(readOnly = true)

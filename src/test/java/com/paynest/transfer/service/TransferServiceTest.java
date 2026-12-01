@@ -77,7 +77,8 @@ class TransferServiceTest {
         service = new TransferService(
                 wallets,
                 transfers,
-                walletService);
+                walletService,
+                event -> {});
     }
 
     private Wallet walletWith(String email, String balance) {
@@ -655,7 +656,11 @@ class TransferServiceTest {
         transfers = new InMemoryTransferRepository();
 
         WalletService walletService = new WalletService(wallets, users, event -> {});
-        service = new TransferService(wallets, transfers, walletService);
+        service = new TransferService(
+                wallets,
+                transfers,
+                walletService,
+                event -> {});
 
         return conflictWallets;
     }
