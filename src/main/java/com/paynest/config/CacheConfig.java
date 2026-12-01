@@ -59,7 +59,8 @@ public class CacheConfig implements CachingConfigurer {
                 .cacheDefaults(defaults)
                 .withInitialCacheConfigurations(Map.of(
                         WALLET_BALANCE, walletBalanceCache,
-                        USER_PROFILE, userProfileCache));
+                        USER_PROFILE, userProfileCache))
+                .enableStatistics();
     }
 
     @Override
