@@ -72,12 +72,13 @@ class TransferServiceTest {
         transfers = new InMemoryTransferRepository();
 
         WalletService walletService =
-                new WalletService(wallets, users);
+                new WalletService(wallets, users, event -> {});
 
         service = new TransferService(
                 wallets,
                 transfers,
-                walletService);
+                walletService,
+                event -> {});
     }
 
     private Wallet walletWith(String email, String balance) {
@@ -654,8 +655,12 @@ class TransferServiceTest {
         wallets = conflictWallets;
         transfers = new InMemoryTransferRepository();
 
-        WalletService walletService = new WalletService(wallets, users);
-        service = new TransferService(wallets, transfers, walletService);
+        WalletService walletService = new WalletService(wallets, users, event -> {});
+        service = new TransferService(
+                wallets,
+                transfers,
+                walletService,
+                event -> {});
 
         return conflictWallets;
     }
