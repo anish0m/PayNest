@@ -115,20 +115,22 @@
                 </section>
             </div>
 
-            <!-- Right: cards + quick transfer -->
+            <!-- Right: profile + cards -->
             <div class="col-lg-4 col-xl-3">
-                <section class="card dash-card mb-4" aria-labelledby="qt-title">
+                <section class="card dash-card mb-4" aria-labelledby="profile-title-box">
                     <div class="card-body p-4">
-                        <h2 class="h6 fw-semibold mb-3" id="qt-title">Quick Transfer</h2>
-                        <div class="d-flex align-items-center gap-2 mb-3" title="Recent contacts: coming soon">
-                            <span class="avatar avatar-ph" aria-hidden="true"></span><span class="avatar avatar-ph" aria-hidden="true"></span><span class="avatar avatar-ph" aria-hidden="true"></span><span class="avatar avatar-ph" aria-hidden="true"></span><span class="avatar avatar-ph" aria-hidden="true"></span>
+                        <h2 class="h6 fw-semibold mb-3" id="profile-title-box">Profile</h2>
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <span id="user-avatar" class="avatar avatar-md" aria-hidden="true"></span>
+                            <div class="min-w-0">
+                                <div class="fw-semibold text-truncate" id="user-name"><span class="placeholder col-8" aria-hidden="true"></span></div>
+                                <div class="small text-body-secondary text-truncate" id="user-handle"></div>
+                                <div class="small text-body-secondary text-truncate" id="user-email"></div>
+                            </div>
                         </div>
-                        <label class="form-label small text-body-secondary" for="qt-wallet">Recipient wallet ID</label>
-                        <input class="form-control mb-3" id="qt-wallet" type="text" inputmode="numeric" autocomplete="off" placeholder="e.g. 42">
                         <div class="d-flex gap-2">
-                            <button type="button" class="btn btn-dash flex-fill" id="send-open" disabled
-                                    data-bs-toggle="modal" data-bs-target="#send-modal">Send Money</button>
-                            <button type="button" class="btn btn-soft flex-fill" disabled title="Coming soon">Save as Draft</button>
+                            <button type="button" class="btn btn-sm btn-dash-outline flex-fill" data-bs-toggle="modal" data-bs-target="#profile-modal">Edit</button>
+                            <button type="button" class="btn btn-sm btn-outline-danger flex-fill" data-bs-toggle="modal" data-bs-target="#delete-modal">Delete</button>
                         </div>
                     </div>
                 </section>
@@ -169,8 +171,12 @@
                             <span>Could not load your wallet.</span>
                             <button type="button" class="btn btn-sm btn-outline-danger" id="wallet-retry">Retry</button>
                         </div>
-                        <button type="button" class="btn btn-dash w-100 mb-2" id="deposit-open" disabled
-                                data-bs-toggle="modal" data-bs-target="#deposit-modal">+ Add money</button>
+                        <div class="d-flex gap-2 mb-2">
+                            <button type="button" class="btn btn-dash flex-fill" id="deposit-open" disabled
+                                    data-bs-toggle="modal" data-bs-target="#deposit-modal">+ Add money</button>
+                            <button type="button" class="btn btn-dash-outline flex-fill" id="send-open" disabled
+                                    data-bs-toggle="modal" data-bs-target="#send-modal">Send money</button>
+                        </div>
                         <button type="button" class="btn btn-soft w-100" disabled title="Coming soon">+ Add New Card</button>
                     </div>
                 </section>

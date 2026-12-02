@@ -108,8 +108,8 @@
     --bs-btn-disabled-bg: var(--bs-tertiary-bg); --bs-btn-disabled-color: var(--dash-accent); --bs-btn-disabled-border-color: transparent;
     font-weight: 600;
 }
-.avatar-ph { background: var(--bs-tertiary-bg); }
 .pay-card-chip { width: 2.1rem; height: 1.55rem; border-radius: .3rem; background: linear-gradient(135deg, #f3d98b, #c9a54a); }
+.avatar-md { width: 3.5rem; height: 3.5rem; font-size: 1.2rem; flex-shrink: 0; }
 .avatar-lg { width: 6rem; height: 6rem; font-size: 2rem; flex-shrink: 0; }
 .pay-card {
     background: var(--dash-panel); color: #fff; border-radius: .9rem;
