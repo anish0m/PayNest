@@ -13,9 +13,9 @@
     const idEl = document.getElementById('wallet-id');
 
     const STATUS = {
-        ACTIVE: { label: 'Active', cls: 'text-bg-success' },
-        FROZEN: { label: 'Frozen', cls: 'text-bg-warning' },
-        CLOSED: { label: 'Closed', cls: 'text-bg-secondary' }
+        ACTIVE: { label: 'Active', cls: 'bg-success' },
+        FROZEN: { label: 'Frozen', cls: 'bg-warning' },
+        CLOSED: { label: 'Closed', cls: 'bg-secondary' }
     };
     const LOCKED_MSG = {
         FROZEN: 'Your wallet is frozen. You can see your balance, but you can\'t add or send money. Contact support.',
@@ -28,15 +28,16 @@
         errorEl.classList.add('d-none');
         balanceEl.textContent = '$' + ui.formatMoney(w.balance);
 
-        const st = STATUS[w.status] || { label: w.status, cls: 'text-bg-secondary' };
-        statusEl.className = 'badge rounded-pill ' + st.cls;
-        statusEl.textContent = st.label;
+        const st = STATUS[w.status] || { label: w.status, cls: 'bg-secondary' };
+        statusEl.className = 'status-dot ' + st.cls; // coloured dot beside the wallet ID
+        statusEl.title = st.label;
+        statusEl.setAttribute('aria-label', st.label);
 
         const active = w.status === 'ACTIVE';
         openBtn.disabled = !active;
         sendBtn.disabled = !active;
-        idEl.textContent = 'Wallet ID #' + w.id;
-        idEl.classList.remove('d-none');
+        idEl.textContent = '#' + w.id;
+        document.getElementById('card-number').textContent = '•••• •••• •••• ' + String(w.id).padStart(4, '0').slice(-4);
         lockedEl.textContent = active ? '' : (LOCKED_MSG[w.status] || 'Money movement is disabled for this wallet.');
         lockedEl.classList.toggle('d-none', active);
     }
