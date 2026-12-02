@@ -63,6 +63,8 @@
     --dash-card: #1b1e33;
     --dash-panel: linear-gradient(150deg, #5d68b8 0%, #4a549e 55%, #6a75c4 100%);
 }
+/* ~2/3 of the old side gap: 1520px instead of Bootstrap container-xl 1320px. */
+.dash-main { max-width: 1520px; padding-left: 1rem; padding-right: 1rem; }
 .dash-nav { background: var(--dash-card); box-shadow: 0 1px 8px rgba(60, 70, 140, .08); }
 .dash-card { background: var(--dash-card); border: 0; border-radius: 1rem; box-shadow: 0 4px 20px rgba(60, 70, 140, .08); }
 .dash-card .table { --bs-table-bg: transparent; }
