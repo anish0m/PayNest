@@ -17,6 +17,7 @@
 
     window.auth = { login: login, logout: logout };
 
+
     const loginPanel = document.getElementById('login-panel');
     if (!loginPanel) return; // not the auth page
 

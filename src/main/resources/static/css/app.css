@@ -46,6 +46,77 @@
 /* Manage categories: a name keeps a readable width before the buttons wrap. */
 .cat-name { min-width: 9rem; flex-basis: 9rem; }
 
+/* ---------- Dashboard (app.html): same periwinkle palette as auth ---------- */
+.dash-body {
+    --dash-accent: #6f7fe0;
+    --dash-on-accent: #fff;
+    --dash-bg: #f7f8fe;
+    --dash-card: #ffffff;
+    --dash-panel: linear-gradient(150deg, #a9b4f5 0%, #8f9cf0 55%, #b7c0f7 100%);
+    background: var(--dash-bg);
+    min-height: 100vh;
+}
+[data-bs-theme="dark"] .dash-body {
+    --dash-accent: #aab4ff;
+    --dash-on-accent: #000;
+    --dash-bg: #14162a;
+    --dash-card: #1b1e33;
+    --dash-panel: linear-gradient(150deg, #5d68b8 0%, #4a549e 55%, #6a75c4 100%);
+}
+/* ~2/3 of the old side gap: 1520px instead of Bootstrap container-xl 1320px. */
+.dash-main { max-width: 1520px; padding-left: 1rem; padding-right: 1rem; }
+.dash-nav { background: var(--dash-card); box-shadow: 0 1px 8px rgba(60, 70, 140, .08); }
+.dash-card { background: var(--dash-card); border: 0; border-radius: 1rem; box-shadow: 0 4px 20px rgba(60, 70, 140, .08); }
+.dash-card .table { --bs-table-bg: transparent; }
+.dash-info dt { font-weight: 500; color: var(--bs-secondary-color); }
+.btn-dash {
+    --bs-btn-bg: var(--dash-accent); --bs-btn-color: var(--dash-on-accent); --bs-btn-border-color: var(--dash-accent);
+    --bs-btn-hover-bg: var(--dash-accent); --bs-btn-hover-color: var(--dash-on-accent); --bs-btn-hover-border-color: var(--dash-accent);
+    --bs-btn-active-bg: var(--dash-accent); --bs-btn-active-color: var(--dash-on-accent); --bs-btn-active-border-color: var(--dash-accent);
+    --bs-btn-disabled-bg: var(--dash-accent); --bs-btn-disabled-color: var(--dash-on-accent); --bs-btn-disabled-border-color: var(--dash-accent);
+}
+.btn-dash:hover, .btn-dash:focus-visible { filter: brightness(1.08); }
+.btn-dash-outline {
+    --bs-btn-color: var(--dash-accent); --bs-btn-border-color: var(--dash-accent);
+    --bs-btn-hover-bg: var(--dash-accent); --bs-btn-hover-color: var(--dash-on-accent); --bs-btn-hover-border-color: var(--dash-accent);
+    --bs-btn-active-bg: var(--dash-accent); --bs-btn-active-color: var(--dash-on-accent); --bs-btn-active-border-color: var(--dash-accent);
+    --bs-btn-disabled-color: var(--dash-accent); --bs-btn-disabled-border-color: var(--dash-accent);
+}
+.min-w-0 { min-width: 0; }
+.pay-card .pay-card-num { margin: .5rem 0; }
+.dot { display: inline-block; width: .55rem; height: .55rem; border-radius: 50%; margin-right: .25rem; }
+.dot-in, .dot-c2 { background: var(--dash-accent); }
+.dot-out { background: #e07a7a; }
+.dot-c1 { background: #3d4aa8; }
+.dot-c3 { background: #a9b4f5; }
+.dot-c4 { background: #d6dbfb; }
+.fin-chart { height: 190px; }
+.fin-grid line { stroke: var(--bs-border-color); stroke-dasharray: 4 4; }
+.fin-area-in { fill: var(--dash-accent); opacity: .12; }
+.fin-line-in, .fin-line-out { fill: none; stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+.fin-line-in { stroke: var(--dash-accent); }
+.fin-line-out { stroke: #e07a7a; }
+.donut {
+    width: 8.5rem; height: 8.5rem; border-radius: 50%; flex-shrink: 0;
+    background: conic-gradient(#3d4aa8 0 22%, var(--dash-accent) 22% 50%, #a9b4f5 50% 78%, #d6dbfb 78% 100%);
+    -webkit-mask: radial-gradient(circle, transparent 55%, #000 56%);
+            mask: radial-gradient(circle, transparent 55%, #000 56%);
+}
+.balance-box { border-radius: .75rem; padding: 1rem; box-shadow: 0 4px 18px rgba(60, 70, 140, .08); border: 1px solid var(--bs-border-color-translucent); }
+.pay-card-chip { width: 2.1rem; height: 1.55rem; border-radius: .3rem; background: linear-gradient(135deg, #f3d98b, #c9a54a); }
+.status-dot { display: inline-block; width: .55rem; height: .55rem; border-radius: 50%; }
+.avatar-md { width: 3.5rem; height: 3.5rem; font-size: 1.2rem; flex-shrink: 0; }
+.avatar-lg { width: 6rem; height: 6rem; font-size: 2rem; flex-shrink: 0; }
+.pay-card {
+    background: var(--dash-panel); color: #fff; border-radius: .9rem;
+    padding: 1.1rem 1.25rem; aspect-ratio: 1.586; max-width: 24rem; width: 100%;
+    display: flex; flex-direction: column; justify-content: space-between;
+    box-shadow: 0 8px 24px rgba(80, 92, 190, .3);
+}
+.pay-card-num { font-size: 1.15rem; letter-spacing: .12em; }
+.pay-card-label { font-size: .65rem; text-transform: uppercase; letter-spacing: .08em; opacity: .8; }
+.pay-card-cur { font-size: .75rem; font-weight: 600; padding: .1rem .5rem; border-radius: 999px; background: rgba(255, 255, 255, .25); }
+
 /* ---------- Auth (login / signup) page ---------- */
 .auth-body {
     --auth-accent: #6f7fe0;
@@ -68,9 +139,8 @@
     --auth-card: #1b1e33;
     --auth-panel: linear-gradient(150deg, #5d68b8 0%, #4a549e 55%, #6a75c4 100%);
 }
-.auth-theme-bar { position: fixed; top: 0; left: 0; right: 0; z-index: 10; padding-top: 15.5px; pointer-events: none; }
-.auth-theme { pointer-events: auto; margin-right: 188px; }
-@media (max-width: 575.98px) { .auth-theme { margin-right: 44px; } }
+/* Theme toggle: top-right corner of the form panel. */
+.auth-theme { position: absolute; top: 1rem; right: 1rem; }
 .auth-page {
     position: relative; min-height: 100vh; overflow: hidden;
     display: flex; align-items: center; justify-content: center; padding: 3rem 1rem;
@@ -85,6 +155,7 @@
     box-shadow: 0 20px 50px rgba(111, 127, 224, .25);
 }
 .auth-left {
+    position: relative;
     flex: 0 0 55%; display: flex; align-items: center; justify-content: center; padding: 3rem 2rem;
 }
 .auth-form-wrap { width: 100%; max-width: 400px; }
