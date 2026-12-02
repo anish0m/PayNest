@@ -8,6 +8,7 @@ import com.paynest.user.repository.UserRepository;
 import com.paynest.wallet.dto.WalletResponse;
 import com.paynest.wallet.event.WalletChangedEvent;
 import com.paynest.wallet.exception.WalletNotFoundException;
+import com.paynest.wallet.model.Deposit;
 import com.paynest.wallet.model.Wallet;
 import com.paynest.wallet.repository.DepositRepository;
 import com.paynest.wallet.repository.WalletRepository;
