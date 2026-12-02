@@ -1,5 +1,5 @@
 // PayNest home page shell: guards the page, loads the current user into
-// the profile box and linked card, and wires up logout.
+// the navbar, profile box and linked card, and wires up logout.
 (function () {
     const avatar = document.getElementById('user-avatar');
     if (!avatar) return; // not the app page
@@ -14,19 +14,23 @@
 
     function renderUser(user) {
         window.currentUser = user;
-        avatar.textContent = '';
-        if (user.image) {
-            const img = document.createElement('img');
-            img.src = user.image;
-            img.alt = '';
-            img.addEventListener('error', function () { avatar.textContent = initials(user); });
-            avatar.appendChild(img);
-        } else {
-            avatar.textContent = initials(user);
-        }
+        [avatar, document.getElementById('nav-avatar')].forEach(function (el) {
+            el.textContent = '';
+            if (user.image) {
+                const img = document.createElement('img');
+                img.src = user.image;
+                img.alt = '';
+                img.addEventListener('error', function () { el.textContent = initials(user); });
+                el.appendChild(img);
+            } else {
+                el.textContent = initials(user);
+            }
+        });
         const full = user.firstName + ' ' + user.lastName;
         document.getElementById('user-name').textContent = full;
-        document.getElementById('user-handle').textContent = user.username.startsWith('@') ? user.username : '@' + user.username;
+        const handle = user.username.startsWith('@') ? user.username : '@' + user.username;
+        document.getElementById('user-handle').textContent = handle;
+        document.getElementById('nav-handle').textContent = handle;
         document.getElementById('user-email').textContent = user.email;
         document.getElementById('card-holder').textContent = full;
         document.getElementById('admin-link').classList.toggle('d-none', user.role !== 'ADMIN');

@@ -36,9 +36,17 @@
                     <span class="theme-icon-light">☀️</span>
                     <span class="theme-icon-dark">🌙</span>
                 </button>
-                <a class="btn btn-sm btn-dash-outline d-none" id="admin-link" href="admin.html">Admin</a>
-                <button type="button" class="btn btn-sm btn-dash-outline" data-bs-toggle="modal" data-bs-target="#profile-modal">Edit profile</button>
-                <button type="button" class="btn btn-sm btn-dash" id="logout-btn">Log out</button>
+                <div class="dropdown">
+                    <button type="button" class="btn btn-link text-body text-decoration-none d-flex align-items-center gap-2 p-1"
+                            data-bs-toggle="dropdown" aria-expanded="false" aria-label="Account menu">
+                        <span id="nav-avatar" class="avatar" aria-hidden="true"></span>
+                        <span id="nav-handle" class="fw-semibold"></span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item d-none" id="admin-link" href="admin.html">Admin</a></li>
+                        <li><button type="button" class="dropdown-item" id="logout-btn">Log out</button></li>
+                    </ul>
+                </div>
             </div>
         </div>
     </nav>
