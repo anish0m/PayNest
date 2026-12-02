@@ -40,6 +40,7 @@
         document.getElementById('card-number').textContent = '•••• •••• •••• ' + String(w.id).padStart(4, '0').slice(-4);
         lockedEl.textContent = active ? '' : (LOCKED_MSG[w.status] || 'Money movement is disabled for this wallet.');
         lockedEl.classList.toggle('d-none', active);
+        if (window.loadHistory) window.loadHistory(w.id);
     }
 
     function loadWallet() {
