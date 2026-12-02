@@ -2,10 +2,11 @@ package com.paynest.transfer.controller;
 
 import com.paynest.idempotency.service.IdempotencyService;
 
+import com.paynest.transfer.dto.TransferFilter;
 import com.paynest.transfer.dto.TransferRequest;
 import com.paynest.transfer.dto.TransferResponse;
+import com.paynest.transfer.dto.WalletHistoryEntry;
 import com.paynest.transfer.service.TransferService;
-import com.paynest.transfer.dto.TransferFilter;
 
 import com.paynest.wallet.service.WalletService;
 
@@ -103,18 +104,17 @@ public class TransferController {
     }
 
     @GetMapping("/wallets/{walletId}")
-    public Page<TransferResponse> history(
+    public Page<WalletHistoryEntry> history(
             Principal principal,
             @PathVariable Long walletId,
             @Valid TransferFilter filter,
             @PageableDefault(size = 20) Pageable pageable) {
 
         // History is always newest-first; caller-provided sort is ignored.
-        // history() already verifies that walletId belongs to the caller, so it is
-        // the correct viewer without an additional wallet lookup.
-        return transfers
-                .history(walletId, principal.getName(), filter, pageable)
-                .map(transfer -> TransferResponse.from(transfer, walletId));
+        // The service applies createdAt DESC with an ID tie-break across
+        // both transfers and deposits.
+        return transfers.history(
+                walletId, principal.getName(), filter, pageable);
     }
 
     /*
@@ -142,3 +142,56 @@ public class TransferController {
                 viewerWallet.getId());
     }
 }
+
+/*
+ * ===========================================================================
+ *  BUG-001, SUB-STEP 1(xi) — the controller side of the merge.
+ *
+ *  Do this in the SAME editing session as 1(x). The service signature
+ *  change and this one are a single compile unit; apply one without the
+ *  other and the build breaks in a way that blames the wrong file.
+ *
+ *  history() at line 106 currently returns Page<TransferResponse> and maps
+ *  each row itself:
+ *
+ *      .map(transfer -> TransferResponse.from(transfer, walletId));
+ *
+ *  After 1(x) the service returns Page<WalletHistoryEntry>, already mapped,
+ *  because only the service can see both tables. So:
+ *
+ *    - change the return type to Page<WalletHistoryEntry>
+ *    - DELETE the .map(...) call — do not try to map an already-mapped page
+ *    - keep every parameter, annotation and default exactly as they are,
+ *      including @PageableDefault(size = 20) and @Valid TransferFilter
+ *
+ *  The two comments above the return are still true (history() verifies
+ *  ownership; caller-provided sort is ignored). Keep them.
+ *
+ *  ⚠️ The sort really is ignored, and now it matters more: the merge in
+ *  1(x) imposes createdAt DESC plus a tie-break. A caller passing
+ *  ?sort=amount,asc gets newest-first anyway. That was already true and is
+ *  now structural. Say so in the comment.
+ *
+ *
+ *  ⚠️ THE WIRE SHAPE CHANGES — THIS IS A BREAKING CHANGE
+ *  -----------------------------------------------------
+ *  Every object in `content` gains `type`, loses `senderWalletId` and
+ *  `receiverWalletId` in favour of `counterpartyWalletId`, and may carry a
+ *  null `status`.
+ *
+ *  The frontend on `bug-fix` reads this endpoint. It will need updating,
+ *  and that is Cloud CC's work, not yours — but the user has to know the
+ *  contract moved before they pull. Flag it when you report the fix.
+ *
+ *  Keep the observed-on-the-wire comment block below accurate: re-check
+ *  whether every status code it lists still holds after the change. The
+ *  404/403 ordering is the one most likely to shift, because 1(x) keeps
+ *  both guards but a careless edit could reorder them.
+ *
+ *
+ *  ⚠️ details() at the bottom is UNCHANGED. It returns a single
+ *  TransferResponse for one transfer id. Leave it alone — the merged type
+ *  is for the list endpoint only, and changing details() would break the
+ *  one place TransferResponse is still the right answer.
+ * ===========================================================================
+ */
