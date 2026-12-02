@@ -34,17 +34,6 @@
         document.getElementById('user-email').textContent = user.email;
         document.getElementById('card-holder').textContent = full;
         document.getElementById('admin-link').classList.toggle('d-none', user.role !== 'ADMIN');
-        rememberToggleGap();
-    }
-
-    // The login page puts its theme toggle at this same spot, so save how far
-    // it sits from the right edge (it depends on the username's width).
-    function rememberToggleGap() {
-        const toggle = document.querySelector('.dash-nav [data-theme-toggle]');
-        const bar = toggle.closest('.dash-main');
-        const gap = bar.getBoundingClientRect().right - parseFloat(getComputedStyle(bar).paddingRight)
-            - toggle.getBoundingClientRect().right;
-        try { localStorage.setItem('paynest.toggleGap', String(Math.round(gap))); } catch (e) { /* ignore */ }
     }
 
     window.renderUser = renderUser; // profile.js re-renders after a save

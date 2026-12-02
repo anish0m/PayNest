@@ -17,13 +17,6 @@
 
     window.auth = { login: login, logout: logout };
 
-    // Line the theme toggle up with where it sits on app.html (saved there).
-    const authToggle = document.querySelector('.auth-theme');
-    if (authToggle) {
-        let gap = null;
-        try { gap = localStorage.getItem('paynest.toggleGap'); } catch (e) { /* ignore */ }
-        if (gap !== null && /^\d+$/.test(gap)) authToggle.style.marginRight = gap + 'px';
-    }
 
     const loginPanel = document.getElementById('login-panel');
     if (!loginPanel) return; // not the auth page

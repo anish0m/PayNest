@@ -26,14 +26,6 @@
 </head>
 <body class="auth-body">
     <!-- mirrors the app navbar container so the toggle lands where it sits beside the account menu -->
-    <div class="auth-theme-bar">
-        <div class="container-fluid dash-main d-flex justify-content-end">
-            <button type="button" class="btn btn-outline-secondary btn-sm auth-theme" data-theme-toggle
-                    aria-label="Toggle light/dark theme" title="Toggle light/dark theme">
-                <span class="theme-icon-light">☀️</span>
-                <span class="theme-icon-dark">🌙</span>
-            </button>
-        </div>
     </div>
 
     <main class="auth-page">
@@ -49,6 +41,11 @@
         </svg>
         <div class="auth-card">
         <div class="auth-left">
+            <button type="button" class="btn btn-sm auth-theme" data-theme-toggle
+                    aria-label="Toggle light/dark theme" title="Toggle light/dark theme">
+                <span class="theme-icon-light">☀️</span>
+                <span class="theme-icon-dark">🌙</span>
+            </button>
             <div class="auth-form-wrap">
                 <div class="auth-logo"><img src="img/logo.png" alt="PayNest logo" width="64" height="64"></div>
                 <div>
