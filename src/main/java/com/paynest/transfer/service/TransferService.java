@@ -218,10 +218,11 @@ public class TransferService {
                     walletId, filter);
         }
 
+        // Keep history total even if an adapter supplies an unsaved row with no timestamp.
         merged.sort(Comparator
                 .comparing(
                         WalletHistoryEntry::createdAt,
-                        Comparator.reverseOrder())
+                        Comparator.nullsLast(Comparator.reverseOrder()))
                 .thenComparing(WalletHistoryEntry::id));
 
         int start = (int) Math.min(

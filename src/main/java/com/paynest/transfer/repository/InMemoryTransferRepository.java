@@ -9,6 +9,10 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 
+import java.lang.reflect.Field;
+
+import java.time.Instant;
+
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -30,8 +34,26 @@ public class InMemoryTransferRepository implements TransferRepository {
 
     @Override
     public Transfer save(Transfer transfer) {
+        if (transfer.getCreatedAt() == null) {
+            assignCreatedAt(transfer, Instant.now());
+        }
+
         transfersById.put(transfer.getId(), transfer);
         return transfer;
+    }
+
+    private void assignCreatedAt(
+            Transfer transfer,
+            Instant createdAt) {
+
+        try {
+            Field field = Transfer.class.getDeclaredField("createdAt");
+            field.setAccessible(true);
+            field.set(transfer, createdAt);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(
+                    "Could not assign transfer createdAt", e);
+        }
     }
 
     @Override
