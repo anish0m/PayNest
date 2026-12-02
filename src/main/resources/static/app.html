@@ -117,7 +117,23 @@
 
             <!-- Right: cards + quick transfer -->
             <div class="col-lg-4 col-xl-3">
-                <section class="card dash-card mb-4" id="wallet-card" aria-labelledby="cards-title" aria-busy="true">
+                <section class="card dash-card mb-4" aria-labelledby="qt-title">
+                    <div class="card-body p-4">
+                        <h2 class="h6 fw-semibold mb-3" id="qt-title">Quick Transfer</h2>
+                        <div class="d-flex align-items-center gap-2 mb-3" title="Recent contacts: coming soon">
+                            <span class="avatar avatar-ph" aria-hidden="true"></span><span class="avatar avatar-ph" aria-hidden="true"></span><span class="avatar avatar-ph" aria-hidden="true"></span><span class="avatar avatar-ph" aria-hidden="true"></span><span class="avatar avatar-ph" aria-hidden="true"></span>
+                        </div>
+                        <label class="form-label small text-body-secondary" for="qt-wallet">Recipient wallet ID</label>
+                        <input class="form-control mb-3" id="qt-wallet" type="text" inputmode="numeric" autocomplete="off" placeholder="e.g. 42">
+                        <div class="d-flex gap-2">
+                            <button type="button" class="btn btn-dash flex-fill" id="send-open" disabled
+                                    data-bs-toggle="modal" data-bs-target="#send-modal">Send Money</button>
+                            <button type="button" class="btn btn-soft flex-fill" disabled title="Coming soon">Save as Draft</button>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="card dash-card" id="wallet-card" aria-labelledby="cards-title" aria-busy="true">
                     <div class="card-body p-4">
                         <h2 class="h6 fw-semibold mb-3" id="cards-title">My Cards</h2>
                         <div class="pay-card mb-4" aria-label="Linked USD card">
@@ -156,22 +172,6 @@
                         <button type="button" class="btn btn-dash w-100 mb-2" id="deposit-open" disabled
                                 data-bs-toggle="modal" data-bs-target="#deposit-modal">+ Add money</button>
                         <button type="button" class="btn btn-soft w-100" disabled title="Coming soon">+ Add New Card</button>
-                    </div>
-                </section>
-
-                <section class="card dash-card" aria-labelledby="qt-title">
-                    <div class="card-body p-4">
-                        <h2 class="h6 fw-semibold mb-3" id="qt-title">Quick Transfer</h2>
-                        <div class="d-flex align-items-center gap-2 mb-3" title="Recent contacts: coming soon">
-                            <span class="avatar avatar-ph" aria-hidden="true"></span><span class="avatar avatar-ph" aria-hidden="true"></span><span class="avatar avatar-ph" aria-hidden="true"></span><span class="avatar avatar-ph" aria-hidden="true"></span><span class="avatar avatar-ph" aria-hidden="true"></span>
-                        </div>
-                        <label class="form-label small text-body-secondary" for="qt-wallet">Recipient wallet ID</label>
-                        <input class="form-control mb-3" id="qt-wallet" type="text" inputmode="numeric" autocomplete="off" placeholder="e.g. 42">
-                        <div class="d-flex gap-2">
-                            <button type="button" class="btn btn-dash flex-fill" id="send-open" disabled
-                                    data-bs-toggle="modal" data-bs-target="#send-modal">Send Money</button>
-                            <button type="button" class="btn btn-soft flex-fill" disabled title="Coming soon">Save as Draft</button>
-                        </div>
                     </div>
                 </section>
             </div>
