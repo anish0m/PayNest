@@ -56,6 +56,8 @@
         const w = window.currentWallet;
         if (!w || w.status !== 'ACTIVE') { e.preventDefault(); return; }
         form.reset();
+        const quick = document.getElementById('qt-wallet'); // Quick Transfer prefill
+        if (quick) walletInput.value = quick.value.trim();
         pending = null;
         setFieldError(walletInput, 'send-wallet-error', '');
         setFieldError(amountInput, 'send-amount-error', '');

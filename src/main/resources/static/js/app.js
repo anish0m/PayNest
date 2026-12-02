@@ -1,5 +1,5 @@
 // PayNest home page shell: guards the page, loads the current user into
-// the profile card and linked card, and wires up logout.
+// the navbar and linked card, and wires up logout.
 (function () {
     const avatar = document.getElementById('user-avatar');
     if (!avatar) return; // not the app page
@@ -25,11 +25,7 @@
             avatar.textContent = initials(user);
         }
         const full = user.firstName + ' ' + user.lastName;
-        document.getElementById('user-name').textContent = full;
         document.getElementById('user-handle').textContent = user.username.startsWith('@') ? user.username : '@' + user.username;
-        document.getElementById('user-email').textContent = user.email;
-        // No join date from the API yet, so show today's date.
-        document.getElementById('user-date').textContent = new Date().toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' });
         document.getElementById('card-holder').textContent = full;
         document.getElementById('admin-link').classList.toggle('d-none', user.role !== 'ADMIN');
     }
