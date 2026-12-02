@@ -82,14 +82,6 @@
 }
 .min-w-0 { min-width: 0; }
 .pay-card .pay-card-num { margin: .5rem 0; }
-.stat-icon {
-    display: inline-flex; align-items: center; justify-content: center;
-    width: 3rem; height: 3rem; border-radius: 50%;
-    background: var(--bs-tertiary-bg); color: var(--dash-accent);
-}
-.stat-value { font-size: clamp(1.25rem, 2.2vw, 1.75rem); font-weight: 600; }
-.stat-tile-accent { background: var(--dash-panel); color: #fff; box-shadow: 0 10px 28px rgba(80, 92, 190, .35); }
-.stat-tile-accent .stat-icon { background: rgba(255, 255, 255, .22); color: #fff; }
 .soon-badge { background: var(--bs-tertiary-bg); color: var(--bs-secondary-color); font-weight: 500; }
 .dot { display: inline-block; width: .55rem; height: .55rem; border-radius: 50%; margin-right: .25rem; }
 .dot-in, .dot-c2 { background: var(--dash-accent); }

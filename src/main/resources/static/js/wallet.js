@@ -27,7 +27,6 @@
         card.setAttribute('aria-busy', 'false');
         errorEl.classList.add('d-none');
         balanceEl.textContent = '$' + ui.formatMoney(w.balance);
-        document.getElementById('tile-balance').textContent = '$' + ui.formatMoney(w.balance);
 
         const st = STATUS[w.status] || { label: w.status, cls: 'text-bg-secondary' };
         statusEl.className = 'badge rounded-pill ' + st.cls;
@@ -51,7 +50,6 @@
                 if (err.status === 401) return;
                 card.setAttribute('aria-busy', 'false');
                 balanceEl.textContent = '—';
-                document.getElementById('tile-balance').textContent = '—';
                 statusEl.classList.add('d-none');
                 openBtn.disabled = true;
                 sendBtn.disabled = true;
