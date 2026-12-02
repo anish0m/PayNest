@@ -4,6 +4,8 @@ import com.paynest.user.model.User;
 import com.paynest.user.repository.InMemoryUserRepository;
 import com.paynest.user.repository.UserRepository;
 
+import com.paynest.transfer.dto.TransferFilter;
+
 import com.paynest.wallet.exception.WalletFrozenException;
 import com.paynest.wallet.exception.WalletNotFoundException;
 import com.paynest.wallet.model.Wallet;
@@ -70,6 +72,25 @@ class WalletServiceTest {
         assertEquals(
                 0,
                 deposited.getBalance().compareTo(new BigDecimal("50.00")));
+    }
+
+    @Test
+    void depositWritesADepositRow() {
+        String email = "deposit-row@example.com";
+        Wallet wallet = walletFor(email);
+
+        service.deposit(email, new BigDecimal("50.00"));
+
+        var rows = deposits.findByWalletId(
+                wallet.getId(),
+                new TransferFilter(null, null, null, null, null),
+                10);
+
+        assertEquals(1, rows.size());
+        assertEquals(
+                0,
+                rows.getFirst().getAmount().compareTo(
+                        new BigDecimal("50.00")));
     }
 
     @Test

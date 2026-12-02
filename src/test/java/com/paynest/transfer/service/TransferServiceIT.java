@@ -10,17 +10,23 @@ import com.paynest.transfer.dto.TransferResponse;
 import com.paynest.transfer.dto.WalletHistoryEntry;
 import com.paynest.transfer.model.Transfer;
 import com.paynest.transfer.model.TransferDirection;
+import com.paynest.transfer.model.TransferStatus;
 
 import com.paynest.wallet.model.Wallet;
 import com.paynest.wallet.repository.JpaWalletRepository;
 import com.paynest.wallet.repository.SpringDataWalletRepository;
 import com.paynest.wallet.repository.WalletRepository;
+import com.paynest.wallet.service.WalletService;
 
 import java.math.BigDecimal;
 
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -34,6 +40,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.context.ActiveProfiles;
 
 import org.junit.jupiter.api.AfterEach;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -53,6 +60,9 @@ class TransferServiceIT {
     private TransferService transfers;
 
     @Autowired
+    private WalletService walletService;
+
+    @Autowired
     private SpringDataWalletRepository wallets;
 
     @Autowired
@@ -63,6 +73,7 @@ class TransferServiceIT {
 
     private void deleteAllRows() {
         jdbc.sql("DELETE FROM transfers").update();
+        jdbc.sql("DELETE FROM deposits").update();
         jdbc.sql("DELETE FROM wallets").update();
         jdbc.sql("DELETE FROM users").update();
     }
@@ -158,6 +169,12 @@ class TransferServiceIT {
                 .update();
 
         return wallet;
+    }
+
+    private void waitForNextDatabaseTimestamp()
+            throws InterruptedException {
+
+        Thread.sleep(10);
     }
 
     @Test
@@ -1106,6 +1123,169 @@ class TransferServiceIT {
         assertEquals(atMinimum.getId(), page.getContent().getFirst().id());
         assertTrue(page.getContent().stream().noneMatch(
                 entry -> entry.id().equals(belowMinimum.getId())));
+    }
+
+    @Test
+    void depositAppearsInWalletHistory() {
+        String email = "deposit-history@example.com";
+        Wallet wallet = fundedWallet(email, "100.00");
+
+        walletService.deposit(email, new BigDecimal("50.00"));
+
+        var page = transfers.history(
+                wallet.getId(),
+                email,
+                new TransferFilter(null, null, null, null, null),
+                PageRequest.of(0, 20));
+
+        assertEquals(1, page.getTotalElements());
+        assertEquals("DEPOSIT", page.getContent().getFirst().type());
+        assertEquals(
+                WalletHistoryEntry.Direction.IN,
+                page.getContent().getFirst().direction());
+        assertNull(page.getContent().getFirst().counterpartyWalletId());
+        assertNull(page.getContent().getFirst().status());
+    }
+
+    @Test
+    void historyMergesDepositsAndTransfersInNewestFirstOrder()
+            throws InterruptedException {
+
+        String email = "merged-history@example.com";
+        Wallet viewer = fundedWallet(email, "100.00");
+        Wallet receiver = fundedWallet(
+                "merged-history-receiver@example.com", "10.00");
+
+        walletService.deposit(email, new BigDecimal("10.00"));
+
+        UUID oldestDepositId = jdbc.sql("""
+            SELECT id
+            FROM deposits
+            WHERE wallet_id = ?
+            """)
+                .param(viewer.getId())
+                .query(UUID.class)
+                .single();
+
+        waitForNextDatabaseTimestamp();
+
+        Transfer transfer = transfers.transfer(
+                viewer.getId(),
+                receiver.getId(),
+                new BigDecimal("25.00"));
+
+        waitForNextDatabaseTimestamp();
+
+        walletService.deposit(email, new BigDecimal("30.00"));
+
+        UUID newestDepositId = jdbc.sql("""
+            SELECT id
+            FROM deposits
+            WHERE wallet_id = ?
+            ORDER BY created_at DESC, id DESC
+            LIMIT 1
+            """)
+                .param(viewer.getId())
+                .query(UUID.class)
+                .single();
+
+        var page = transfers.history(
+                viewer.getId(),
+                email,
+                new TransferFilter(null, null, null, null, null),
+                PageRequest.of(0, 20));
+
+        assertEquals(3, page.getTotalElements());
+        assertEquals(newestDepositId, page.getContent().get(0).id());
+        assertEquals(transfer.getId(), page.getContent().get(1).id());
+        assertEquals(oldestDepositId, page.getContent().get(2).id());
+    }
+
+    @Test
+    void mergedHistoryPagesWithoutDuplicatesOrSkippedRows() {
+        String email = "history-page@example.com";
+        Wallet viewer = fundedWallet(email, "1000.00");
+        Wallet receiver = fundedWallet(
+                "history-page-receiver@example.com", "10.00");
+
+        Transfer firstTransfer = transfers.transfer(
+                viewer.getId(), receiver.getId(), new BigDecimal("10.00"));
+        walletService.deposit(email, new BigDecimal("11.00"));
+        Transfer secondTransfer = transfers.transfer(
+                viewer.getId(), receiver.getId(), new BigDecimal("12.00"));
+        walletService.deposit(email, new BigDecimal("13.00"));
+        Transfer thirdTransfer = transfers.transfer(
+                viewer.getId(), receiver.getId(), new BigDecimal("14.00"));
+        walletService.deposit(email, new BigDecimal("15.00"));
+
+        List<UUID> depositIds = jdbc.sql("""
+            SELECT id
+            FROM deposits
+            WHERE wallet_id = ?
+            """)
+                .param(viewer.getId())
+                .query(UUID.class)
+                .list();
+
+        TransferFilter emptyFilter =
+                new TransferFilter(null, null, null, null, null);
+
+        var page0 = transfers.history(
+                viewer.getId(), email, emptyFilter, PageRequest.of(0, 4));
+        var page1 = transfers.history(
+                viewer.getId(), email, emptyFilter, PageRequest.of(1, 4));
+
+        Set<UUID> page0Ids = new HashSet<>(
+                page0.getContent().stream()
+                        .map(WalletHistoryEntry::id)
+                        .toList());
+
+        Set<UUID> page1Ids = new HashSet<>(
+                page1.getContent().stream()
+                        .map(WalletHistoryEntry::id)
+                        .toList());
+
+        Set<UUID> expectedIds = new HashSet<>(List.of(
+                firstTransfer.getId(),
+                secondTransfer.getId(),
+                thirdTransfer.getId()));
+        expectedIds.addAll(depositIds);
+
+        Set<UUID> allReturnedIds = new HashSet<>(page0Ids);
+        allReturnedIds.addAll(page1Ids);
+
+        assertEquals(4, page0.getContent().size());
+        assertEquals(2, page1.getContent().size());
+        assertEquals(6, page0.getTotalElements());
+        assertEquals(6, page1.getTotalElements());
+        assertTrue(page0Ids.stream().noneMatch(page1Ids::contains));
+        assertEquals(expectedIds, allReturnedIds);
+    }
+
+    @Test
+    void statusFilterExcludesDepositsFromHistory() {
+        String email = "status-filter-history@example.com";
+        Wallet viewer = fundedWallet(email, "100.00");
+        Wallet receiver = fundedWallet(
+                "status-filter-receiver@example.com", "10.00");
+
+        transfers.transfer(
+                viewer.getId(), receiver.getId(), new BigDecimal("25.00"));
+        walletService.deposit(email, new BigDecimal("50.00"));
+
+        var page = transfers.history(
+                viewer.getId(),
+                email,
+                new TransferFilter(
+                        TransferStatus.COMPLETED,
+                        null,
+                        null,
+                        null,
+                        null),
+                PageRequest.of(0, 20));
+
+        assertEquals(1, page.getTotalElements());
+        assertEquals("TRANSFER", page.getContent().getFirst().type());
     }
 
 }
