@@ -9,6 +9,7 @@ import com.paynest.wallet.dto.WalletResponse;
 import com.paynest.wallet.event.WalletChangedEvent;
 import com.paynest.wallet.exception.WalletNotFoundException;
 import com.paynest.wallet.model.Wallet;
+import com.paynest.wallet.repository.DepositRepository;
 import com.paynest.wallet.repository.WalletRepository;
 import com.paynest.wallet.exception.WalletFrozenException;
 import com.paynest.wallet.model.WalletStatus;
@@ -26,14 +27,17 @@ public class WalletService {
     private final WalletRepository wallets;
     private final UserRepository users;
     private final ApplicationEventPublisher events;
+    private final DepositRepository deposits;
 
     public WalletService(
             WalletRepository wallets,
             UserRepository users,
-            ApplicationEventPublisher events) {
+            ApplicationEventPublisher events,
+            DepositRepository deposits) {
         this.wallets = wallets;
         this.users = users;
         this.events = events;
+        this.deposits = deposits;
     }
 
     @Transactional(readOnly = true)
@@ -69,6 +73,7 @@ public class WalletService {
         Wallet wallet = getByEmail(email);
         assertMovementAllowed(wallet);
         wallet.credit(amount);
+        deposits.save(new Deposit(wallet.getId(), amount));
         events.publishEvent(new WalletChangedEvent(wallet.getId()));
         return wallet;
     }
