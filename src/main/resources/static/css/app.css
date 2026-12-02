@@ -140,8 +140,8 @@
     --auth-panel: linear-gradient(150deg, #5d68b8 0%, #4a549e 55%, #6a75c4 100%);
 }
 .auth-theme-bar { position: fixed; top: 0; left: 0; right: 0; z-index: 10; padding-top: 15.5px; pointer-events: none; }
-.auth-theme { pointer-events: auto; margin-right: 188px; }
-@media (max-width: 575.98px) { .auth-theme { margin-right: 44px; } }
+/* Default gap for the account menu on app.html; auth.js swaps in the real one it saved. */
+.auth-theme { pointer-events: auto; margin-right: 140px; }
 .auth-page {
     position: relative; min-height: 100vh; overflow: hidden;
     display: flex; align-items: center; justify-content: center; padding: 3rem 1rem;
