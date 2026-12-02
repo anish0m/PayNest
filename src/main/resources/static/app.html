@@ -136,6 +136,22 @@
                 <section class="card dash-card" id="wallet-card" aria-labelledby="cards-title" aria-busy="true">
                     <div class="card-body p-4">
                         <h2 class="h6 fw-semibold mb-3" id="cards-title">My Wallet</h2>
+                        <div class="pay-card mb-4" aria-label="Linked USD card">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <span class="pay-card-chip" aria-hidden="true"></span>
+                                <span class="fw-semibold d-flex align-items-center gap-2">
+                                    <img src="img/logo.png" alt="" width="22" height="22">PayNest
+                                </span>
+                            </div>
+                            <div class="pay-card-num money" id="card-number">•••• •••• •••• ••••</div>
+                            <div class="d-flex justify-content-between align-items-end">
+                                <div>
+                                    <div class="pay-card-label">Card holder</div>
+                                    <div class="fw-semibold text-uppercase small" id="card-holder">&nbsp;</div>
+                                </div>
+                                <span class="pay-card-cur">USD</span>
+                            </div>
+                        </div>
                         <div class="balance-box">
                             <div class="d-flex justify-content-between align-items-center mb-1">
                                 <span class="small text-body-secondary">Your Balance</span>
@@ -158,22 +174,6 @@
                         <div class="alert alert-danger d-flex justify-content-between align-items-center mt-3 mb-0 d-none" id="wallet-error" role="alert">
                             <span>Could not load your wallet.</span>
                             <button type="button" class="btn btn-sm btn-outline-danger" id="wallet-retry">Retry</button>
-                        </div>
-                        <div class="pay-card mt-4" aria-label="Linked USD card">
-                            <div class="d-flex justify-content-between align-items-start">
-                                <span class="pay-card-chip" aria-hidden="true"></span>
-                                <span class="fw-semibold d-flex align-items-center gap-2">
-                                    <img src="img/logo.png" alt="" width="22" height="22">PayNest
-                                </span>
-                            </div>
-                            <div class="pay-card-num money" id="card-number">•••• •••• •••• ••••</div>
-                            <div class="d-flex justify-content-between align-items-end">
-                                <div>
-                                    <div class="pay-card-label">Card holder</div>
-                                    <div class="fw-semibold text-uppercase small" id="card-holder">&nbsp;</div>
-                                </div>
-                                <span class="pay-card-cur">USD</span>
-                            </div>
                         </div>
                     </div>
                 </section>
