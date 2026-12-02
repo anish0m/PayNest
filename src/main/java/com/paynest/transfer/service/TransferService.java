@@ -1,6 +1,7 @@
 package com.paynest.transfer.service;
 
 import com.paynest.transfer.dto.TransferFilter;
+import com.paynest.transfer.dto.WalletHistoryEntry;
 import com.paynest.wallet.event.WalletChangedEvent;
 import com.paynest.transfer.exception.InsufficientFundsException;
 import com.paynest.transfer.exception.SelfTransferException;
@@ -13,10 +14,14 @@ import com.paynest.wallet.exception.WalletNotFoundException;
 import com.paynest.wallet.exception.WalletFrozenException;
 import com.paynest.wallet.model.Wallet;
 import com.paynest.wallet.repository.WalletRepository;
+import com.paynest.wallet.repository.DepositRepository;
 import com.paynest.wallet.service.WalletService;
 
 import java.math.BigDecimal;
 
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -28,6 +33,8 @@ import org.springframework.context.annotation.Lazy;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -42,6 +49,7 @@ public class TransferService {
     private final TransferRepository transfers;
     private final WalletService walletService;
     private final ApplicationEventPublisher events;
+    private final DepositRepository deposits;
 
     private static final int MAX_TRANSFER_ATTEMPTS = 3;
 
@@ -51,11 +59,13 @@ public class TransferService {
             WalletRepository wallets,
             TransferRepository transfers,
             WalletService walletService,
-            ApplicationEventPublisher events) {
+            ApplicationEventPublisher events,
+            DepositRepository deposits) {
         this.wallets = wallets;
         this.transfers = transfers;
         this.walletService = walletService;
         this.events = events;
+        this.deposits = deposits;
         this.self = this;
     }
 
@@ -158,9 +168,9 @@ public class TransferService {
 
         return savedTransfer;
     }
-    
+
     @Transactional(readOnly = true)
-    public Page<Transfer> history(
+    public Page<WalletHistoryEntry> history(
             Long walletId,
             String callerEmail,
             TransferFilter filter,
@@ -180,7 +190,49 @@ public class TransferService {
             throw new WalletAccessDeniedException(walletId);
         }
 
-        return transfers.findByWalletId(walletId, filter, pageable);
+        int need = Math.toIntExact(
+                pageable.getOffset() + pageable.getPageSize());
+
+        Page<Transfer> transferPage = transfers.findByWalletId(
+                walletId,
+                filter,
+                PageRequest.of(0, need));
+
+        // Status describes a transfer lifecycle, so it excludes deposits.
+        List<WalletHistoryEntry> merged = new ArrayList<>(
+                transferPage.getContent().stream()
+                        .map(transfer ->
+                                WalletHistoryEntry.from(transfer, walletId))
+                        .toList());
+
+        long totalDeposits = 0;
+
+        if (filter.status() == null) {
+            merged.addAll(deposits.findByWalletId(
+                            walletId, filter, need)
+                    .stream()
+                    .map(WalletHistoryEntry::from)
+                    .toList());
+
+            totalDeposits = deposits.countByWalletId(
+                    walletId, filter);
+        }
+
+        merged.sort(Comparator
+                .comparing(
+                        WalletHistoryEntry::createdAt,
+                        Comparator.reverseOrder())
+                .thenComparing(WalletHistoryEntry::id));
+
+        int start = (int) Math.min(
+                pageable.getOffset(), merged.size());
+        int end = Math.min(
+                start + pageable.getPageSize(), merged.size());
+
+        return new PageImpl<>(
+                merged.subList(start, end),
+                pageable,
+                transferPage.getTotalElements() + totalDeposits);
     }
 
     @Transactional(readOnly = true)
