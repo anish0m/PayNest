@@ -82,7 +82,6 @@
 }
 .min-w-0 { min-width: 0; }
 .pay-card .pay-card-num { margin: .5rem 0; }
-.soon-badge { background: var(--bs-tertiary-bg); color: var(--bs-secondary-color); font-weight: 500; }
 .dot { display: inline-block; width: .55rem; height: .55rem; border-radius: 50%; margin-right: .25rem; }
 .dot-in, .dot-c2 { background: var(--dash-accent); }
 .dot-out { background: #e07a7a; }
