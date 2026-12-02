@@ -154,7 +154,7 @@
                                 <span class="pay-card-cur">USD</span>
                             </div>
                         </div>
-                        <div class="balance-box mb-3">
+                        <div class="balance-box">
                             <div class="small text-body-secondary mb-1">Your Balance</div>
                             <p class="h4 fw-semibold money mb-3" id="wallet-balance">
                                 <span class="placeholder col-6" aria-hidden="true"></span>
@@ -165,17 +165,17 @@
                                 <div class="col-6"><div class="text-body-secondary">Status</div><span class="badge rounded-pill d-none" id="wallet-status"></span></div>
                                 <div class="col-12"><div class="text-body-secondary">Wallet ID</div><div class="fw-semibold" id="wallet-id" title="Share this so others can send you money">—</div></div>
                             </div>
+                            <div class="d-flex gap-2 mt-3">
+                                <button type="button" class="btn btn-sm btn-dash flex-fill text-nowrap" id="deposit-open" disabled
+                                        data-bs-toggle="modal" data-bs-target="#deposit-modal">+ Add money</button>
+                                <button type="button" class="btn btn-sm btn-dash-outline flex-fill text-nowrap" id="send-open" disabled
+                                        data-bs-toggle="modal" data-bs-target="#send-modal">Send money</button>
+                            </div>
                         </div>
-                        <div class="alert alert-warning py-2 small d-none" id="wallet-locked" role="status"></div>
-                        <div class="alert alert-danger d-flex justify-content-between align-items-center d-none" id="wallet-error" role="alert">
+                        <div class="alert alert-warning py-2 small mt-3 mb-0 d-none" id="wallet-locked" role="status"></div>
+                        <div class="alert alert-danger d-flex justify-content-between align-items-center mt-3 mb-0 d-none" id="wallet-error" role="alert">
                             <span>Could not load your wallet.</span>
                             <button type="button" class="btn btn-sm btn-outline-danger" id="wallet-retry">Retry</button>
-                        </div>
-                        <div class="d-flex gap-2">
-                            <button type="button" class="btn btn-dash flex-fill" id="deposit-open" disabled
-                                    data-bs-toggle="modal" data-bs-target="#deposit-modal">+ Add money</button>
-                            <button type="button" class="btn btn-dash-outline flex-fill" id="send-open" disabled
-                                    data-bs-toggle="modal" data-bs-target="#send-modal">Send money</button>
                         </div>
                     </div>
                 </section>
