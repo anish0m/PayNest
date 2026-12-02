@@ -155,16 +155,16 @@
                             </div>
                         </div>
                         <div class="balance-box">
-                            <div class="small text-body-secondary mb-1">Your Balance</div>
-                            <p class="h4 fw-semibold money mb-3" id="wallet-balance">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <span class="small text-body-secondary">Your Balance</span>
+                                <span class="small fw-semibold d-flex align-items-center gap-1" title="Wallet ID: share this so others can send you money">
+                                    <span class="status-dot d-none" id="wallet-status" role="img"></span><span id="wallet-id">—</span>
+                                </span>
+                            </div>
+                            <p class="h3 fw-semibold money mb-0" id="wallet-balance">
                                 <span class="placeholder col-6" aria-hidden="true"></span>
                                 <span class="visually-hidden">Loading balance…</span>
                             </p>
-                            <div class="row small g-2">
-                                <div class="col-6"><div class="text-body-secondary">Currency</div><div class="fw-semibold">USD / US Dollar</div></div>
-                                <div class="col-6"><div class="text-body-secondary">Status</div><span class="badge rounded-pill d-none" id="wallet-status"></span></div>
-                                <div class="col-12"><div class="text-body-secondary">Wallet ID</div><div class="fw-semibold" id="wallet-id" title="Share this so others can send you money">—</div></div>
-                            </div>
                             <div class="d-flex gap-2 mt-3">
                                 <button type="button" class="btn btn-sm btn-dash flex-fill text-nowrap" id="deposit-open" disabled
                                         data-bs-toggle="modal" data-bs-target="#deposit-modal">+ Add money</button>
