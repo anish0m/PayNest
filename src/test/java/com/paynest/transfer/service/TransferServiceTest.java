@@ -20,6 +20,8 @@ import com.paynest.wallet.exception.WalletFrozenException;
 import com.paynest.wallet.exception.WalletNotFoundException;
 import com.paynest.wallet.model.Wallet;
 import com.paynest.wallet.model.WalletStatus;
+import com.paynest.wallet.repository.DepositRepository;
+import com.paynest.wallet.repository.InMemoryDepositRepository;
 import com.paynest.wallet.repository.InMemoryWalletRepository;
 import com.paynest.wallet.repository.WalletRepository;
 import com.paynest.wallet.service.WalletService;
@@ -44,6 +46,7 @@ class TransferServiceTest {
 
     private WalletRepository wallets;
     private TransferRepository transfers;
+    private DepositRepository deposits;
     private TransferService service;
     private UserRepository users;
 
@@ -70,15 +73,17 @@ class TransferServiceTest {
         users = new InMemoryUserRepository();
         wallets = new InMemoryWalletRepository();
         transfers = new InMemoryTransferRepository();
+        deposits = new InMemoryDepositRepository();
 
         WalletService walletService =
-                new WalletService(wallets, users, event -> {});
+                new WalletService(wallets, users, event -> {}, deposits);
 
         service = new TransferService(
                 wallets,
                 transfers,
                 walletService,
-                event -> {});
+                event -> {},
+                deposits);
     }
 
     private Wallet walletWith(String email, String balance) {
@@ -510,11 +515,11 @@ class TransferServiceTest {
         assertFalse(page.isEmpty());
         assertEquals(2, page.getTotalElements());
         assertTrue(page.getContent().stream().anyMatch(
-                transfer -> transfer.getId().equals(lowerBoundary.getId())));
+                entry -> entry.id().equals(lowerBoundary.getId())));
         assertTrue(page.getContent().stream().anyMatch(
-                transfer -> transfer.getId().equals(upperBoundary.getId())));
+                entry -> entry.id().equals(upperBoundary.getId())));
         assertTrue(page.getContent().stream().noneMatch(
-                transfer -> transfer.getId().equals(belowRange.getId())));
+                entry -> entry.id().equals(belowRange.getId())));
     }
 
     // ======================================================================
@@ -654,13 +659,17 @@ class TransferServiceTest {
                 new ConflictInjectingWalletRepository(2L, conflictsToThrow);
         wallets = conflictWallets;
         transfers = new InMemoryTransferRepository();
+        deposits = new InMemoryDepositRepository();
 
-        WalletService walletService = new WalletService(wallets, users, event -> {});
+        WalletService walletService =
+                new WalletService(wallets, users, event -> {}, deposits);
+
         service = new TransferService(
                 wallets,
                 transfers,
                 walletService,
-                event -> {});
+                event -> {},
+                deposits);
 
         return conflictWallets;
     }
