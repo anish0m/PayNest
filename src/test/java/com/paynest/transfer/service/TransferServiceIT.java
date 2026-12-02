@@ -7,6 +7,7 @@ import com.paynest.transfer.exception.InsufficientFundsException;
 import com.paynest.transfer.exception.SelfTransferException;
 import com.paynest.transfer.dto.TransferFilter;
 import com.paynest.transfer.dto.TransferResponse;
+import com.paynest.transfer.dto.WalletHistoryEntry;
 import com.paynest.transfer.model.Transfer;
 import com.paynest.transfer.model.TransferDirection;
 
@@ -647,15 +648,45 @@ class TransferServiceIT {
         assertFalse(page.isEmpty());
         assertEquals(2, page.getTotalElements());
         assertTrue(page.getContent().stream().anyMatch(
-                transfer -> transfer.getId().equals(
+                entry -> entry.id().equals(
                         includedSentTransfer.getId())));
         assertTrue(page.getContent().stream().anyMatch(
-                transfer -> transfer.getId().equals(
+                entry -> entry.id().equals(
                         includedReceivedTransfer.getId())));
         assertTrue(page.getContent().stream().noneMatch(
-                transfer -> transfer.getId().equals(
+                entry -> entry.id().equals(
                         excludedSentTransfer.getId())));
     }
+    //  ----------------------------------------------------------------------
+    //  BUG-001, SUB-STEP 2(vi) — THE LAST 6 ERRORS, ALL IN THE TEST ABOVE.
+    //
+    //  You converted every other site in this file. These three lines were
+    //  missed — the compiler reports each one twice, which is why the count
+    //  reads 6 rather than 3:
+    //
+    //      651, 654, 657:   transfer -> transfer.getId().equals(...)
+    //
+    //  Change to the record accessor and rename the parameter, exactly as you
+    //  did in the tests below:
+    //
+    //      entry -> entry.id().equals(...)
+    //
+    //  ⚠️ WHY THIS TEST AND NOT THE OTHERS. It is the only one whose three
+    //  assertions are all `anyMatch`/`noneMatch` over getContent() with no
+    //  intervening local variable. The tests you did convert each declare a
+    //  `WalletHistoryEntry` first, so the type error surfaced at the
+    //  declaration and led you to the lambda. Here there is nothing but the
+    //  lambda, so nothing pointed at it.
+    //
+    //  ⚠️ DO NOT LOSE THE THIRD ASSERTION. The `noneMatch` on
+    //  excludedSentTransfer IS this test — see the 5(vi)(1) comment above.
+    //  Without it the test passes under the parenthesis bug.
+    //
+    //  After this, `./mvnw -q test-compile` should report 0 errors. Then run
+    //  the WHOLE suite — not -Dtest — and read `Failures: 0, Errors: 0`, not
+    //  the test count. The count alone has been satisfied by a build that
+    //  never compiled before.
+    //  ----------------------------------------------------------------------
     //  ----------------------------------------------------------------------
     //  5(vi)(2) THE BOUNDARY + SCALE TEST.
     //
@@ -709,26 +740,28 @@ class TransferServiceIT {
         assertFalse(page.isEmpty());
         assertEquals(2, page.getTotalElements());
 
-        Transfer returnedLowerBoundary = page.getContent().stream()
-                .filter(transfer -> transfer.getId().equals(
-                        lowerBoundary.getId()))
-                .findFirst()
-                .orElseThrow();
+        WalletHistoryEntry returnedLowerBoundary =
+                page.getContent().stream()
+                        .filter(entry -> entry.id().equals(
+                                lowerBoundary.getId()))
+                        .findFirst()
+                        .orElseThrow();
 
-        Transfer returnedAboveBoundary = page.getContent().stream()
-                .filter(transfer -> transfer.getId().equals(
-                        aboveBoundary.getId()))
-                .findFirst()
-                .orElseThrow();
+        WalletHistoryEntry returnedAboveBoundary =
+                page.getContent().stream()
+                        .filter(entry -> entry.id().equals(
+                                aboveBoundary.getId()))
+                        .findFirst()
+                        .orElseThrow();
 
         assertEquals(
                 0,
-                returnedLowerBoundary.getAmount().compareTo(
+                new BigDecimal(returnedLowerBoundary.amount()).compareTo(
                         new BigDecimal("25.00")));
 
         assertEquals(
                 0,
-                returnedAboveBoundary.getAmount().compareTo(
+                new BigDecimal(returnedAboveBoundary.amount()).compareTo(
                         new BigDecimal("50.00")));
     }
     //  ----------------------------------------------------------------------
@@ -856,13 +889,13 @@ class TransferServiceIT {
         assertFalse(page.isEmpty());
         assertEquals(2, page.getTotalElements());
         assertTrue(page.getContent().stream().anyMatch(
-                transfer -> transfer.getId().equals(
+                entry -> entry.id().equals(
                         boundaryTransfer.getId())));
         assertTrue(page.getContent().stream().anyMatch(
-                transfer -> transfer.getId().equals(
+                entry -> entry.id().equals(
                         laterTransfer.getId())));
         assertTrue(page.getContent().stream().noneMatch(
-                transfer -> transfer.getId().equals(first.getId())));
+                entry -> entry.id().equals(first.getId())));
     }
     //  ----------------------------------------------------------------------
     //  5(vii)(2) THE `to` BOUNDARY IS EXCLUSIVE.
@@ -926,12 +959,12 @@ class TransferServiceIT {
         assertFalse(page.isEmpty());
         assertEquals(1, page.getTotalElements());
         assertTrue(page.getContent().stream().anyMatch(
-                transfer -> transfer.getId().equals(first.getId())));
+                entry -> entry.id().equals(first.getId())));
         assertTrue(page.getContent().stream().noneMatch(
-                transfer -> transfer.getId().equals(
+                entry -> entry.id().equals(
                         boundaryTransfer.getId())));
         assertTrue(page.getContent().stream().noneMatch(
-                transfer -> transfer.getId().equals(laterTransfer.getId())));
+                entry -> entry.id().equals(laterTransfer.getId())));
     }
     //  ----------------------------------------------------------------------
     //  5(vii)(3) BOTH BOUNDS TOGETHER, AND THE SWAP.
@@ -993,11 +1026,11 @@ class TransferServiceIT {
 
         assertFalse(page.isEmpty());
         assertEquals(1, page.getTotalElements());
-        assertEquals(insideWindow.getId(), page.getContent().getFirst().getId());
+        assertEquals(insideWindow.getId(), page.getContent().getFirst().id());
         assertTrue(page.getContent().stream().noneMatch(
-                transfer -> transfer.getId().equals(first.getId())));
+                entry -> entry.id().equals(first.getId())));
         assertTrue(page.getContent().stream().noneMatch(
-                transfer -> transfer.getId().equals(upperBoundary.getId())));
+                entry -> entry.id().equals(upperBoundary.getId())));
     }
     //  ----------------------------------------------------------------------
     //  ⚠️ CLEANUP: `deleteAllRows()` runs in @BeforeEach AND @AfterEach and
@@ -1070,9 +1103,9 @@ class TransferServiceIT {
 
         assertFalse(page.isEmpty());
         assertEquals(1, page.getTotalElements());
-        assertEquals(atMinimum.getId(), page.getContent().getFirst().getId());
+        assertEquals(atMinimum.getId(), page.getContent().getFirst().id());
         assertTrue(page.getContent().stream().noneMatch(
-                transfer -> transfer.getId().equals(belowMinimum.getId())));
+                entry -> entry.id().equals(belowMinimum.getId())));
     }
 
 }
