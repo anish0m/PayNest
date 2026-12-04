@@ -119,4 +119,21 @@
     });
 
     loadWallet();
+
+    // Check for money received from other wallets: every 15 s while the tab
+    // is visible, and straight away when the user comes back to it.
+    // history.js shows the "Received ..." toast for new incoming transfers.
+    const POLL_MS = 15000;
+    let polling = false;
+    function refresh() {
+        if (document.hidden || polling || !window.currentWallet) return;
+        if (document.querySelector('.modal.show')) return; // don't re-render under an open form
+        polling = true;
+        api.get('/wallets/me')
+            .then(renderWallet)
+            .catch(function () { /* stay quiet; the next tick retries */ })
+            .finally(function () { polling = false; });
+    }
+    setInterval(refresh, POLL_MS);
+    document.addEventListener('visibilitychange', refresh);
 })();
