@@ -54,11 +54,30 @@
         return tr;
     }
 
+    // Rows already shown, so a refresh can tell which incoming transfers are new.
+    // null until the first load: existing history never triggers a toast.
+    let seen = null;
+    let seenWallet = null;
+
+    function announceIncoming(items, walletId) {
+        if (seenWallet !== walletId) { seen = null; seenWallet = walletId; }
+        const fresh = seen ? items.filter(function (t) { return !seen.has(t.id); }) : [];
+        seen = seen || new Set();
+        items.forEach(function (t) { seen.add(t.id); });
+        fresh.filter(function (t) { return t.type === 'TRANSFER' && t.direction === 'IN'; })
+            .reverse() // oldest first
+            .forEach(function (t) {
+                ui.success('Received $' + ui.formatMoney(t.amount)
+                    + (t.counterpartyWalletId != null ? ' from Wallet #' + t.counterpartyWalletId : '') + '.');
+            });
+    }
+
     function loadHistory(walletId) {
         if (walletId == null) return;
         return api.get('/transfers/wallets/' + encodeURIComponent(walletId) + '?size=10')
             .then(function (page) {
                 const items = (page && page.content) || [];
+                announceIncoming(items, walletId);
                 if (!items.length) return message('No transactions yet.');
                 body.replaceChildren.apply(body, items.map(row));
             })
